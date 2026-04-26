@@ -1,0 +1,8 @@
+{{- if .Values.createNamespace }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ include "knative-operator.namespace" . }}
+  labels:
+    {{- include "knative-operator.labels" . | nindent 4 }}
+{{- end }}

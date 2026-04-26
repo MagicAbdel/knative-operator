@@ -1,0 +1,32 @@
+Knative Operator has been deployed!
+
+  Release name  : {{ .Release.Name }}
+  Namespace     : {{ include "knative-operator.namespace" . }}
+  Operator image: {{ include "knative-operator.image" (dict "repo" .Values.operator.image.repository "digest" .Values.operator.image.digest "tag" .Values.operator.image.tag "appVersion" .Chart.AppVersion) }}
+  Webhook image : {{ include "knative-operator.image" (dict "repo" .Values.webhook.image.repository "digest" .Values.webhook.image.digest "tag" .Values.webhook.image.tag "appVersion" .Chart.AppVersion) }}
+
+Two Deployments are running:
+  - knative-operator  (manages KnativeServing and KnativeEventing CRs)
+  - operator-webhook  (admission webhook, self-provisions its own TLS cert)
+
+To install Knative Serving, apply a KnativeServing resource:
+
+  kubectl apply -f - <<EOF
+  apiVersion: operator.knative.dev/v1beta1
+  kind: KnativeServing
+  metadata:
+    name: knative-serving
+    namespace: knative-serving
+  EOF
+
+To install Knative Eventing:
+
+  kubectl apply -f - <<EOF
+  apiVersion: operator.knative.dev/v1beta1
+  kind: KnativeEventing
+  metadata:
+    name: knative-eventing
+    namespace: knative-eventing
+  EOF
+
+For documentation see: https://knative.dev/docs/install/operator/knative-with-operators/

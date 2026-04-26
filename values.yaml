@@ -1,0 +1,205 @@
+# ---------------------------------------------------------------------------
+# Operator Deployment (knative-operator)
+# ---------------------------------------------------------------------------
+operator:
+  # -- Number of replicas for the knative-operator Deployment.
+  replicaCount: 1
+
+  image:
+    # -- knative-operator container image repository.
+    repository: gcr.io/knative-releases/knative.dev/operator/cmd/operator
+    # -- Image digest (sha256). Takes precedence over tag when set.
+    # Using digest is the upstream default for reproducible installs.
+    digest: "sha256:9b38154c7853d9405b1812609845c8a7080106d9dbaee3faad3c47d49e0973fc"
+    # -- Image tag. Used only when digest is empty.
+    tag: ""
+    # -- Image pull policy.
+    pullPolicy: IfNotPresent
+
+  # -- Resource requests/limits for the knative-operator container.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 100Mi
+    limits:
+      cpu: 1000m
+      memory: 1000Mi
+
+  # -- Pod-level security context for the operator Pod.
+  podSecurityContext: {}
+
+  # -- Container-level security context for the knative-operator container.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    capabilities:
+      drop:
+        - ALL
+
+  # -- Annotations to add to the operator Deployment.
+  deploymentAnnotations: {}
+
+  # -- Annotations to add to the operator Pod.
+  podAnnotations:
+    sidecar.istio.io/inject: "false"
+
+  # -- Extra environment variables for the knative-operator container.
+  extraEnv: []
+
+  # -- Extra volumes for the operator Pod.
+  extraVolumes: []
+
+  # -- Extra volume mounts for the knative-operator container.
+  extraVolumeMounts: []
+
+  # -- Node selector for the operator Pod.
+  nodeSelector: {}
+
+  # -- Tolerations for the operator Pod.
+  tolerations: []
+
+  # -- Affinity rules for the operator Pod.
+  affinity: {}
+
+# ---------------------------------------------------------------------------
+# Webhook Deployment (operator-webhook)
+# ---------------------------------------------------------------------------
+webhook:
+  # -- Number of replicas for the operator-webhook Deployment.
+  replicaCount: 1
+
+  image:
+    # -- operator-webhook container image repository.
+    repository: gcr.io/knative-releases/knative.dev/operator/cmd/webhook
+    # -- Image digest (sha256). Takes precedence over tag when set.
+    digest: "sha256:a508cd5753e6f39161a8cf0dfef3c3f4c5971127e93c377ca3773847f697bdbb"
+    # -- Image tag. Used only when digest is empty.
+    tag: ""
+    # -- Image pull policy.
+    pullPolicy: IfNotPresent
+
+  # -- Resource requests/limits for the operator-webhook container.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 100Mi
+    limits:
+      cpu: 500m
+      memory: 500Mi
+
+  # -- Pod-level security context for the webhook Pod.
+  podSecurityContext: {}
+
+  # -- Container-level security context for the webhook container.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    capabilities:
+      drop:
+        - ALL
+
+  # -- Termination grace period in seconds for the webhook Pod.
+  # Must be long enough for the lame-duck grace period.
+  terminationGracePeriodSeconds: 300
+
+  # -- Name of the Secret that holds the webhook TLS certificates.
+  # Populated automatically at install time by the webhook itself.
+  certSecretName: operator-webhook-certs
+
+  # -- Annotations to add to the webhook Deployment.
+  deploymentAnnotations: {}
+
+  # -- Annotations to add to the webhook Pod.
+  podAnnotations:
+    sidecar.istio.io/inject: "false"
+
+  # -- Extra environment variables for the webhook container.
+  extraEnv: []
+
+  # -- Extra volumes for the webhook Pod.
+  extraVolumes: []
+
+  # -- Extra volume mounts for the webhook container.
+  extraVolumeMounts: []
+
+  # -- Node selector for the webhook Pod.
+  nodeSelector: {}
+
+  # -- Tolerations for the webhook Pod.
+  tolerations: []
+
+  # -- Affinity overrides for the webhook Pod.
+  # Defaults to a soft pod-anti-affinity spread across nodes.
+  affinity: {}
+
+  # -- Port the webhook listens on.
+  port: 8443
+
+# ---------------------------------------------------------------------------
+# Shared settings
+# ---------------------------------------------------------------------------
+
+# -- List of image pull secrets attached to both Pods.
+# @example
+# imagePullSecrets:
+#   - name: my-registry-secret
+imagePullSecrets: []
+
+# -- Namespace in which the operator is deployed.
+namespace: knative-operator
+
+# -- Whether to create the Namespace resource.
+createNamespace: true
+
+# ---------------------------------------------------------------------------
+# Service accounts
+# ---------------------------------------------------------------------------
+serviceAccounts:
+  operator:
+    # -- Whether to create the knative-operator ServiceAccount.
+    create: true
+    # -- Name of the knative-operator ServiceAccount.
+    name: knative-operator
+    # -- Annotations to add to the knative-operator ServiceAccount.
+    annotations: {}
+    # -- Whether to automount the API token (null = unset, false = disable).
+    automountServiceAccountToken: null
+
+  webhook:
+    # -- Whether to create the operator-webhook ServiceAccount.
+    create: true
+    # -- Name of the operator-webhook ServiceAccount.
+    name: operator-webhook
+    # -- Annotations to add to the operator-webhook ServiceAccount.
+    annotations: {}
+    # -- Whether to automount the API token (null = unset, false = disable).
+    automountServiceAccountToken: null
+
+# ---------------------------------------------------------------------------
+# RBAC
+# ---------------------------------------------------------------------------
+rbac:
+  # -- Whether to create all RBAC resources (Roles, ClusterRoles, bindings).
+  create: true
+
+# ---------------------------------------------------------------------------
+# ConfigMaps
+# ---------------------------------------------------------------------------
+configMaps:
+  # -- Whether to create the config-logging ConfigMap.
+  createLogging: true
+  # -- Whether to create the config-observability ConfigMap.
+  createObservability: true
+
+  # -- Additional data keys for config-logging (merged into the ConfigMap).
+  loggingData: {}
+
+  # -- Additional data keys for config-observability (merged into the ConfigMap).
+  observabilityData: {}
+
+# ---------------------------------------------------------------------------
+# Additional labels applied to every resource
+# ---------------------------------------------------------------------------
+commonLabels: {}

@@ -1,0 +1,57 @@
+{{- if .Values.configMaps.createLogging }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-logging
+  namespace: {{ include "knative-operator.namespace" . }}
+  labels:
+    {{- include "knative-operator.labels" . | nindent 4 }}
+data:
+  _example: |
+    # Common configuration for all Knative codebase
+    zap-logger-config: |
+      {
+        "level": "info",
+        "development": false,
+        "outputPaths": ["stdout"],
+        "errorOutputPaths": ["stderr"],
+        "encoding": "json",
+        "encoderConfig": {
+          "timeKey": "ts",
+          "levelKey": "level",
+          "nameKey": "logger",
+          "callerKey": "caller",
+          "messageKey": "msg",
+          "stacktraceKey": "stacktrace",
+          "lineEnding": "",
+          "levelEncoder": "",
+          "timeEncoder": "iso8601",
+          "durationEncoder": "",
+          "callerEncoder": ""
+        }
+      }
+  {{- with .Values.configMaps.loggingData }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- if .Values.configMaps.createObservability }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-observability
+  namespace: {{ include "knative-operator.namespace" . }}
+  labels:
+    {{- include "knative-operator.labels" . | nindent 4 }}
+data:
+  _example: |
+    # metrics.backend-destination: prometheus | stackdriver
+    metrics.backend-destination: prometheus
+    metrics.request-metrics-backend-destination: prometheus
+    metrics.stackdriver-project-id: "<your stackdriver project id>"
+    metrics.allow-stackdriver-custom-metrics: "false"
+  {{- with .Values.configMaps.observabilityData }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- end }}
